@@ -26,7 +26,7 @@ import logging
 import os
 
 from telegram import Update
-from telegram.ext import Application, ContextTypes, MessageHandler, filters
+from telegram.ext import Application, CommandHandler, ContextTypes, MessageHandler, filters
 
 logging.basicConfig(
     format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
@@ -72,6 +72,10 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE) -> 
         logger.info("Gift detected and notified in chat %s: %s", chat.id, gift_name)
 
 
+async def handle_start(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    await update.message.reply_text("Пошёл нахуй")
+
+
 def main() -> None:
     app = (
         Application.builder()
@@ -80,6 +84,9 @@ def main() -> None:
         .base_file_url(NYXGRAM_BASE_FILE_URL)
         .build()
     )
+
+    # Команда /start — должна быть добавлена раньше общего обработчика
+    app.add_handler(CommandHandler("start", handle_start))
 
     # Слушаем все сообщения (включая сервисные) в чатах, где есть бот
     app.add_handler(MessageHandler(filters.ALL, handle_message))
